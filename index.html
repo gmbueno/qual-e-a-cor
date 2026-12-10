@@ -6,8 +6,8 @@
   <meta name="description" content="Adivinhe os três valores RGB da cor em seis tentativas.">
   <meta name="theme-color" content="#eeebf7">
   <link rel="icon" href="icone.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
-  <script type="module" src="game.js"></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script type="module" src="game.js?v=2"></script>
   <title>Qual é a Cor?</title>
 </head>
 <body>
@@ -16,21 +16,45 @@
     <button class="quiet" id="help-button" type="button">Como jogar <span aria-hidden="true">↗</span></button>
   </header>
   <main>
-    <nav class="modes" aria-label="Modo de jogo">
-      <button id="daily" type="button" aria-pressed="true">Cor do dia</button>
-      <button id="practice" type="button" aria-pressed="false">Treino</button>
-    </nav>
+    <div class="game-controls">
+      <nav class="modes" aria-label="Modo de jogo">
+        <button id="daily" type="button" aria-pressed="true">Cor do dia</button>
+        <button id="practice" type="button" aria-pressed="false">Treino</button>
+      </nav>
+      <button class="easy-toggle" id="easy" type="button" aria-pressed="false" aria-controls="sample">
+        <span class="switch" aria-hidden="true"></span> Modo fácil
+      </button>
+    </div>
     <h1>Qual é a <em>cor?</em></h1>
     <p class="intro">Observe a amostra e descubra seus valores RGB.</p>
     <div class="board">
-      <section class="specimen" aria-label="Cor misteriosa">
-        <div class="sample" id="sample" role="img" aria-label="Amostra da cor misteriosa"></div>
+      <section class="specimen" aria-label="Amostras de cor">
+        <div class="sample" id="sample">
+          <div class="sample-side">
+            <div class="swatch" id="target-swatch" role="img" aria-label="Amostra da cor misteriosa">
+              <span class="swatch-label" aria-hidden="true">Cor-alvo</span>
+            </div>
+            <div class="components" id="target-components" role="group" aria-label="Componentes da cor-alvo" hidden>
+              <div class="component" role="img"><span aria-hidden="true">R</span></div>
+              <div class="component" role="img"><span aria-hidden="true">G</span></div>
+              <div class="component" role="img"><span aria-hidden="true">B</span></div>
+            </div>
+          </div>
+          <div class="sample-side" id="guess-side" hidden>
+            <div class="swatch guess-swatch" id="guess-swatch" role="img" aria-label="Nenhum palpite enviado">
+              <span class="swatch-label">Último palpite</span>
+              <span class="swatch-empty" id="swatch-empty">Envie um palpite</span>
+            </div>
+            <div class="components" id="guess-components" role="group" aria-label="Componentes do último palpite" hidden>
+              <div class="component" role="img"><span aria-hidden="true">R</span></div>
+              <div class="component" role="img"><span aria-hidden="true">G</span></div>
+              <div class="component" role="img"><span aria-hidden="true">B</span></div>
+            </div>
+          </div>
+        </div>
         <div class="sample-label">
           <div><p class="eyebrow" id="round-label">Amostra do dia</p><p id="sample-name">Cor misteriosa</p></div>
           <span id="sample-code" class="code">#??????</span>
-        </div>
-        <div class="comparison" id="comparison" hidden>
-          <span id="guess-chip" class="chip" aria-hidden="true"></span><span id="comparison-label">Seu último palpite</span>
         </div>
       </section>
       <section class="panel" aria-labelledby="guess-heading">
@@ -68,6 +92,7 @@
       <h2>Como jogar</h2>
       <p>Você tem seis tentativas para acertar os três canais da amostra. Cada valor é um número inteiro de 0 a 255.</p>
       <p>Verde significa exato. Laranja significa que faltam até 10 pontos para acertar. A seta indica se você precisa aumentar (↑) ou diminuir (↓) o valor.</p>
+      <p>Compare a cor-alvo à esquerda com seu último palpite à direita. O modo fácil também mostra a intensidade de cada canal em faixas de vermelho, verde e azul.</p>
       <p>O nome da cor aparece no fim da rodada. O desafio do dia muda à meia-noite no horário de Brasília.</p>
       <button class="primary">Entendi</button>
     </form>

@@ -15,7 +15,12 @@ const byId = id => document.getElementById(id);
 const form = byId('guess-form');
 const inputs = ['red', 'green', 'blue'].map(byId);
 const channelNames = ['R', 'G', 'B'];
+const channelLabels = ['Vermelho', 'Verde', 'Azul'];
 const sample = byId('sample');
+const targetSwatch = byId('target-swatch');
+const guessSwatch = byId('guess-swatch');
+const easyButton = byId('easy');
+const easyKey = 'qual-e-a-cor:easy';
 const history = byId('attempts');
 const dialog = byId('help');
 
@@ -26,6 +31,9 @@ let mode;
 let target;
 let guesses;
 let practiceRound;
+let easy = false;
+
+try { easy = localStorage.getItem(easyKey) === 'true'; } catch { /* Storage is optional. */ }
 
 function readDaily() {
   try {
@@ -60,23 +68,54 @@ function outcome() {
   return guesses.length >= limit ? 'lost' : 'playing';
 }
 
+function renderComponents(group, rgb) {
+  group.hidden = !easy;
+  if (!easy) return;
+  group.classList.toggle('pending', !rgb);
+  Array.from(group.children).forEach((component, channel) => {
+    const label = channelLabels[channel];
+    if (!rgb) {
+      component.style.removeProperty('--channel-color');
+      component.style.removeProperty('--channel-strength');
+      component.setAttribute('aria-label', label + ' sem palpite');
+      return;
+    }
+    const intensity = rgb[channel];
+    const strength = intensity * 100 / 255;
+    const approximate = Math.round(strength / 10) * 10;
+    const isolated = rgb.map((value, index) => index === channel ? value : 0);
+    component.style.setProperty('--channel-color', 'rgb(' + isolated.join(', ') + ')');
+    component.style.setProperty('--channel-strength', strength + '%');
+    component.setAttribute('aria-label', label + ', intensidade aproximada de ' + approximate + '%');
+  });
+}
+
+function renderSample(done, last) {
+  const split = easy || Boolean(last);
+  easyButton.setAttribute('aria-pressed', String(easy));
+  sample.classList.toggle('split', split);
+  byId('guess-side').hidden = !split;
+  targetSwatch.style.setProperty('--swatch-color', target.hex);
+  targetSwatch.setAttribute('aria-label', done ? 'Amostra de ' + target.name : 'Amostra da cor misteriosa');
+  byId('swatch-empty').hidden = Boolean(last);
+  if (last) guessSwatch.style.setProperty('--swatch-color', 'rgb(' + last.join(', ') + ')');
+  else guessSwatch.style.removeProperty('--swatch-color');
+  guessSwatch.setAttribute('aria-label', last ? 'Último palpite, RGB ' + last.join(', ') : 'Nenhum palpite enviado');
+  renderComponents(byId('target-components'), target.rgb);
+  renderComponents(byId('guess-components'), last);
+}
+
 function render() {
   const status = outcome();
   const done = status !== 'playing';
   const last = guesses.at(-1);
   byId('daily').setAttribute('aria-pressed', String(mode === 'daily'));
   byId('practice').setAttribute('aria-pressed', String(mode === 'practice'));
-  sample.style.backgroundColor = target.hex;
-  sample.setAttribute('aria-label', done ? 'Amostra de ' + target.name : 'Amostra da cor misteriosa');
+  renderSample(done, last);
   byId('round-label').textContent = mode === 'daily' ? 'Amostra do dia' : 'Amostra de treino';
   byId('sample-name').textContent = done ? target.name : 'Cor misteriosa';
   byId('sample-code').textContent = done ? target.hex : '#??????';
   byId('counter').textContent = guesses.length + ' / ' + limit;
-  byId('comparison').hidden = !last;
-  if (last) {
-    byId('guess-chip').style.backgroundColor = 'rgb(' + last.join(', ') + ')';
-    byId('comparison-label').textContent = 'Seu último palpite · RGB ' + last.join(', ');
-  }
   form.hidden = done;
   byId('result').hidden = !done;
   if (done) {
@@ -159,9 +198,14 @@ byId('next').addEventListener('click', () => {
   inputs[0].focus();
 });
 byId('help-button').addEventListener('click', () => dialog.showModal());
+easyButton.addEventListener('click', () => {
+  easy = !easy;
+  try { localStorage.setItem(easyKey, String(easy)); } catch { /* Storage is optional. */ }
+  renderSample(outcome() !== 'playing', guesses.at(-1));
+});
 
 window.render_game_to_text = () => JSON.stringify({
-  mode, day, status: outcome(), attempts: guesses.map(compare),
+  mode, day, easy, status: outcome(), attempts: guesses.map(compare),
   answer: outcome() === 'playing' ? undefined : target,
 });
 
