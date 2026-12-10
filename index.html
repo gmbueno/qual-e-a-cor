@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Adivinhe os três valores RGB da cor em seis tentativas.">
+  <meta name="theme-color" content="#eeebf7">
+  <link rel="icon" href="icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="game.js"></script>
+  <title>Qual é a Cor?</title>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span> Qual é a Cor?</a>
+    <button class="quiet" id="help-button" type="button">Como jogar <span aria-hidden="true">↗</span></button>
+  </header>
+  <main>
+    <nav class="modes" aria-label="Modo de jogo">
+      <button id="daily" type="button" aria-pressed="true">Cor do dia</button>
+      <button id="practice" type="button" aria-pressed="false">Treino</button>
+    </nav>
+    <h1>Qual é a <em>cor?</em></h1>
+    <p class="intro">Observe a amostra e descubra seus valores RGB.</p>
+    <div class="board">
+      <section class="specimen" aria-label="Cor misteriosa">
+        <div class="sample" id="sample" role="img" aria-label="Amostra da cor misteriosa"></div>
+        <div class="sample-label">
+          <div><p class="eyebrow" id="round-label">Amostra do dia</p><p id="sample-name">Cor misteriosa</p></div>
+          <span id="sample-code" class="code">#??????</span>
+        </div>
+        <div class="comparison" id="comparison" hidden>
+          <span id="guess-chip" class="chip" aria-hidden="true"></span><span id="comparison-label">Seu último palpite</span>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="guess-heading">
+        <div class="panel-title"><h2 id="guess-heading">Seu palpite</h2><span id="counter" class="counter">0 / 6</span></div>
+        <form id="guess-form">
+          <div class="inputs">
+            <label class="red" for="red"><span><b>R</b> Vermelho</span><input id="red" name="red" type="number" inputmode="numeric" min="0" max="255" step="1" placeholder="0–255" required></label>
+            <label class="green" for="green"><span><b>G</b> Verde</span><input id="green" name="green" type="number" inputmode="numeric" min="0" max="255" step="1" placeholder="0–255" required></label>
+            <label class="blue" for="blue"><span><b>B</b> Azul</span><input id="blue" name="blue" type="number" inputmode="numeric" min="0" max="255" step="1" placeholder="0–255" required></label>
+          </div>
+          <button class="primary" type="submit">Testar valores <span aria-hidden="true">→</span></button>
+        </form>
+        <div id="result" class="result" hidden>
+          <h3 id="result-title" tabindex="-1"></h3>
+          <p id="result-detail"></p>
+          <button id="next" type="button" class="primary">Jogar no treino <span aria-hidden="true">→</span></button>
+        </div>
+        <p id="feedback" class="sr-only" role="status"></p>
+        <div class="history">
+          <h3>Tentativas</h3>
+          <p id="empty" class="empty">Seus palpites aparecem aqui.</p>
+          <ol id="attempts" aria-label="Palpites do mais recente ao mais antigo"></ol>
+        </div>
+        <ul class="legend" aria-label="Legenda das pistas">
+          <li><span class="dot exact"></span> Exato</li>
+          <li><span class="dot close"></span> Até 10 pontos</li>
+          <li><span class="dot far"></span> Mais de 10</li>
+        </ul>
+      </section>
+    </div>
+    <footer>Nomes em português com base nas <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/named-color">cores nomeadas do CSS</a>.</footer>
+  </main>
+  <dialog id="help">
+    <form method="dialog">
+      <h2>Como jogar</h2>
+      <p>Você tem seis tentativas para acertar os três canais da amostra. Cada valor é um número inteiro de 0 a 255.</p>
+      <p>Verde significa exato. Laranja significa que faltam até 10 pontos para acertar. A seta indica se você precisa aumentar (↑) ou diminuir (↓) o valor.</p>
+      <p>O nome da cor aparece no fim da rodada. O desafio do dia muda à meia-noite no horário de Brasília.</p>
+      <button class="primary">Entendi</button>
+    </form>
+  </dialog>
+</body>
+</html>
